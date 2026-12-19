@@ -8,5 +8,6 @@ window.CS_CONFIG = {
     messagingSenderId: "327322970845",
     appId: "1:327322970845:web:3dfb1614592b814bb20934"
   },
+  storage: false, // sem Storage: áudios e fotos entram por link
   admins: ["flaviosantosp12@gmail.com"]
 };
