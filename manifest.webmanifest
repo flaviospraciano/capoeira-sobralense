@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "Capoeira Sobralense",
+  "short_name": "Capoeira Sobral",
+  "description": "Rodas, treinos, grupos, músicas e editais da capoeira de Sobral. Desenvolvido por Flávio S. Praciano.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF4E8",
+  "theme_color": "#3A1F10",
+  "categories": [
+    "social",
+    "lifestyle",
+    "music"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
