@@ -3,7 +3,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Troque pelo(s) e-mail(s) de administração (o mesmo do config.js)
     function admin() { return request.auth != null && request.auth.token.email_verified == true
-                       && request.auth.token.email in ['flaviosantosp12@gmail.com']; }
+                       && (request.auth.token.email in ['flaviosantosp12@gmail.com']
+                           || exists(/databases/$(database)/documents/admins/$(request.auth.uid))); }
     function ok() { return request.auth != null && request.auth.token.email_verified == true; }
     function dono() { return ok() && resource.data.criador == request.auth.uid; }
     function soMuda(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
@@ -26,6 +27,13 @@ service cloud.firestore {
     match /produtos/{id} { allow read: if ok(); allow create: if ok(); allow update, delete: if admin() || dono(); }
     match /perfis/{uid}  { allow read: if ok(); allow write: if ok() && request.auth.uid == uid || admin(); }
     match /denuncias/{id} { allow create: if ok(); allow read, delete: if admin(); }
+    match /admins/{uid} {
+      allow get: if ok() && (request.auth.uid == uid || admin());
+      allow create: if ok() && request.auth.uid == uid
+        && request.resource.data.senha == get(/databases/$(database)/documents/config/segredo).data.senha;
+      allow delete: if ok() && (request.auth.uid == uid || admin());
+    }
+    match /config/{doc} { allow read, write: if false; }
     match /data/users/{uid}/{doc=**} { allow read, write: if request.auth != null && request.auth.uid == uid; }
   }
 }
