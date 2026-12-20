@@ -430,7 +430,7 @@ const gradeTxt=l=>grade(l).map(([d,h])=>d+' '+h).join(' · ');
 function locaisDia(n){return todosLocais().filter(l=>diaTem(l.dias,n)).sort((a,b)=>apoG(b.g&&b.g.id)-apoG(a.g&&a.g.id)).map(l=>{const h=n===6?(l.horsab||l.horfds):n===0?(l.hordom||l.horfds):'';return h?{...l,horario:h}:l}).sort((a,b)=>minH(a.horario)-minH(b.horario))}
 function treRow(l){const end=[l.endereco,l.bairro].filter(Boolean).join(', ');return `<div class="tre"><div class="th">${l.horario?E(l.horario):'Horário a confirmar'}</div><div class="ti"><b>${E(l.nome)}${l.projeto?` · <span style="color:#B5532C">${E(l.projeto)}</span>`:''}</b><span>${end?E(end):'<span class="muted">Endereço não informado</span>'}</span><span class="small muted">${E(l.g.nome)}${l.publico?' · '+E(l.publico):''}${l.tipo&&l.tipo!=='Treino'?' · '+E(l.tipo):''}</span></div>${l.endereco?`<a class="btn ghost sm" href="https://www.google.com/maps/search/${encodeURIComponent(l.endereco+', '+(l.bairro||'')+', Sobral CE')}" target="_blank" rel="noopener">Como chegar</a>`:''}</div>`}
 function locCard(l){return `<div class="card"><div class="row"><span class="tag">${E(l.tipo||'Treino')}</span></div>
- <h3 style="margin-top:6px;font-size:17px;font-weight:800">${E(l.nome)}</h3>${l.projeto?`<p style="margin:2px 0 0;font-weight:700;color:#B5532C">Projeto ${E(l.projeto)}</p>`:''}<p class="small muted" style="margin:2px 0 0">${E(l.g.nome)}</p>
+ <h3 style="margin-top:6px;font-size:17px;font-weight:800">${E(l.nome)}</h3><p class="pjn" style="margin:2px 0 0;font-weight:700;color:#B5532C">${l.projeto?'Projeto '+E(l.projeto):E(l.g.nome)}</p>${l.projeto?`<p class="small muted" style="margin:2px 0 0">${E(l.g.nome)}</p>`:''}
  <dl class="kv">${grade(l).map(([d,h])=>`<dt>${E(d)}</dt><dd>${E(h)}</dd>`).join('')}${l.endereco||l.bairro?`<dt>Onde</dt><dd>${E([l.endereco,l.bairro].filter(Boolean).join(', '))}</dd>`:''}${l.publico?`<dt>Público</dt><dd>${E(l.publico)}</dd>`:''}</dl>
  <div class="row" style="margin-top:10px">${l.endereco?`<a class="btn ghost sm" href="https://www.google.com/maps/search/${encodeURIComponent(l.endereco+', '+(l.bairro||'')+', Sobral CE')}" target="_blank" rel="noopener">Ver no mapa</a>`:''}</div></div>`}
 V.treinar=()=>{const L=todosLocais(),bairros=[...new Set(L.map(l=>l.bairro).filter(Boolean))].sort();
@@ -798,6 +798,7 @@ html.esc .arco [class*=cd]>span,html.esc .arco .cdown>span{background:rgba(255,2
 html.esc .card.urg{background:#3A1714!important;border-color:#E2453C!important}
 html.esc .hdq .btn{color:inherit}
 html.esc .hdq .btn.hdq-vou{color:#FFE08A!important}
+html.esc .pjn{color:#FFB866!important}
 html.esc #toast{background:#F6B65E;color:#2B1609}
 html.esc dialog::backdrop{background:rgba(0,0,0,.6)}
 html.esc .gcard{border-top-color:var(--gc)!important}
