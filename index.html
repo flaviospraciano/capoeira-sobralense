@@ -29,6 +29,20 @@ button{cursor:pointer}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="tdark" media="not all">
+ :root{--bg:#211611;--card:#2C1E16;--line:#4A3426;--ink:#F7E9D6;--soft:#CDB49A}
+ body{background:var(--bg)}
+ .top{background:linear-gradient(135deg,#E8913A 0%,#C5652F 60%,#9E4A22 100%)!important}.top h1{color:#2B1609}
+ nav{background:#2C1E16!important;border-color:#4A3426!important}nav button{color:#CDB49A}
+ .arco{background:linear-gradient(150deg,#F6B65E,#E8913A 60%,#C5652F)!important}
+ .card,.perfil-l,.aceite{background:#2C1E16!important;border-color:#4A3426!important;color:var(--ink)}
+ .btn.ghost,#bconta,#bbusca{background:#3A2A20!important;color:#FFD08A!important;border-color:#5A4030!important}#bbusca svg{stroke:#FFD08A}
+ .f input,.f select,.f textarea,.fil select,.fil input,.bgq{background:#211611!important;color:var(--ink)!important;border-color:#4A3426!important}
+ dialog{background:#2C1E16;color:var(--ink)}.tag{background:#4A3426;color:#FFD08A}.empty{color:var(--soft)}
+ .cd{background:#2C1E16;color:var(--ink)}.skel i{background:linear-gradient(90deg,#2C1E16,#3A2A20,#2C1E16);background-size:200% 100%}
+ body,input,select,textarea,dialog,button{color-scheme:dark}
+</style>
+<script>try{const t=localStorage.getItem('cs_tema')||'claro';document.getElementById('tdark').media=t==='escuro'?'all':t==='auto'?'(prefers-color-scheme: dark)':'not all'}catch(e){}</script>
 </head>
 <body>
 <style>
@@ -195,20 +209,8 @@ details.mais{border:1.5px dashed var(--line);border-radius:14px;padding:10px 12p
 body{letter-spacing:.005em}.small{line-height:1.55}.card h3{line-height:1.25}
 .skel:before{content:"";display:block;width:64px;height:64px;margin:4px auto 16px;border-radius:50%;background:url(icon-192.png) center/cover;animation:vib .5s ease-in-out infinite alternate}@keyframes vib{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 main#view{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
-@media(prefers-color-scheme:dark){
- :root{--bg:#211611;--card:#2C1E16;--line:#4A3426;--ink:#F7E9D6;--soft:#CDB49A}
- body{background:var(--bg)}
- .top{background:linear-gradient(135deg,#E8913A 0%,#C5652F 60%,#9E4A22 100%)!important}.top h1{color:#2B1609}
- nav{background:#2C1E16!important;border-color:#4A3426!important}nav button{color:#CDB49A}
- .arco{background:linear-gradient(150deg,#F6B65E,#E8913A 60%,#C5652F)!important}
- .card,.perfil-l,.aceite{background:#2C1E16!important;border-color:#4A3426!important;color:var(--ink)}
- .btn.ghost,#bconta,#bbusca{background:#3A2A20!important;color:#FFD08A!important;border-color:#5A4030!important}#bbusca svg{stroke:#FFD08A}
- .f input,.f select,.f textarea,.fil select,.fil input,.bgq{background:#211611!important;color:var(--ink)!important;border-color:#4A3426!important}
- dialog{background:#2C1E16;color:var(--ink)}.tag{background:#4A3426;color:#FFD08A}.empty{color:var(--soft)}
- .cd{background:#2C1E16;color:var(--ink)}.skel i{background:linear-gradient(90deg,#2C1E16,#3A2A20,#2C1E16);background-size:200% 100%}
- body,input,select,textarea,dialog,button{color-scheme:dark}
-}
 .av.sm{width:34px;height:34px;font-size:13px}#bconta{display:inline-flex!important;align-items:center;gap:8px;padding:4px 14px 4px 4px!important}@media(max-width:700px){#bconta .bct{display:none}#bconta{padding:3px!important;min-height:0!important}#bconta .av.sm{width:40px;height:40px}}.mem{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mem>span:last-child{display:flex;flex-direction:column;gap:2px}
+.seg.tema{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--line)}.seg.tema button{flex:1;border:0;background:none;padding:10px 4px;border-radius:10px;font-weight:700;color:var(--ink)}.seg.tema button.on{background:#fff;color:#3A1F10;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .aceite{display:flex!important;gap:12px;align-items:flex-start;text-align:left;font-size:14px;line-height:1.45;font-weight:500;cursor:pointer;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:#FFF8EC}.aceite input{flex:none;width:28px!important;height:28px!important;min-height:0!important;margin:0;padding:0;accent-color:#B5532C}.aceite span{flex:1}.aceite a{color:#B5532C;font-weight:700}
 </style>
 <script>
@@ -254,8 +256,8 @@ window.pedirLogin=function(modo='entrar'){if(!auth)return caixa('Configuração 
      await r.user.sendEmailVerification();pedirLogin()}
     else{const r=await auth.signInWithEmailAndPassword(e,s);if(!r.user.emailVerified)pedirLogin();else location.reload()}}catch(x){$('lmsg').textContent=msgErro(x)}}})};
 window.contaMenu=function(){const u=auth&&auth.currentUser;if(!u)return pedirLogin();if(!u.emailVerified)return pedirLogin();
- caixa('Sua conta',`<div class="lg-w"><p style="margin:0">${(u.email||'').replace(/[<>&"]/g,'')}</p><button class="btn sol" id="cs0">Editar meu perfil e foto</button><button class="btn ghost" id="csav">Como funcionam os avisos</button><button class="btn ghost" id="csden">Fazer uma denúncia (anônima)</button><button class="btn ghost" id="csadm">Área do admin</button><button class="btn ghost" id="csdl">Baixar meus dados</button><button class="btn ghost" id="cscol">Sobre o Coletivo</button><button class="btn ghost" id="cs1">Trocar a senha</button><button class="btn ghost" id="cs2">Sair</button><button class="btn ghost" id="cs3" style="color:var(--red)">Excluir minha conta e meus dados</button><p id="lmsg" class="small"></p></div>`,()=>{
-  $('cs0').onclick=()=>{$('dlg').close();window.perfilForm&&perfilForm()};$('csav').onclick=()=>window.avisosInfo();$('csdl').onclick=()=>window.baixarDados();$('cscol').onclick=()=>window.sobreColetivo();$('csden').onclick=()=>window.denunciar('geral','','Denúncia geral');$('csadm').onclick=()=>window.areaAdmin();$('cs1').onclick=async()=>{try{await auth.sendPasswordResetEmail(u.email);$('lmsg').textContent='Enviamos o link para criar uma nova senha no seu e-mail.'}catch(x){$('lmsg').textContent=msgErro(x)}};
+ caixa('Sua conta',`<div class="lg-w"><p style="margin:0">${(u.email||'').replace(/[<>&"]/g,'')}</p><button class="btn sol" id="cs0">Editar meu perfil e foto</button><div class="seg tema"><button data-tema="claro">☀️ Claro</button><button data-tema="escuro">🌙 Escuro</button><button data-tema="auto">Automático</button></div><button class="btn ghost" id="csav">Como funcionam os avisos</button><button class="btn ghost" id="csden">Fazer uma denúncia (anônima)</button><button class="btn ghost" id="csadm">Área do admin</button><button class="btn ghost" id="csdl">Baixar meus dados</button><button class="btn ghost" id="cscol">Sobre o Coletivo</button><button class="btn ghost" id="cs1">Trocar a senha</button><button class="btn ghost" id="cs2">Sair</button><button class="btn ghost" id="cs3" style="color:var(--red)">Excluir minha conta e meus dados</button><p id="lmsg" class="small"></p></div>`,()=>{
+  $('cs0').onclick=()=>{$('dlg').close();window.perfilForm&&perfilForm()};$('csav').onclick=()=>window.avisosInfo();const tm=()=>{let t='claro';try{t=localStorage.getItem('cs_tema')||'claro'}catch(_){}document.querySelectorAll('[data-tema]').forEach(x=>x.className=x.dataset.tema===t?'on':'')};tm();document.querySelectorAll('[data-tema]').forEach(x=>x.onclick=()=>{try{localStorage.setItem('cs_tema',x.dataset.tema)}catch(_){}$('tdark').media=x.dataset.tema==='escuro'?'all':x.dataset.tema==='auto'?'(prefers-color-scheme: dark)':'not all';tm()});$('csdl').onclick=()=>window.baixarDados();$('cscol').onclick=()=>window.sobreColetivo();$('csden').onclick=()=>window.denunciar('geral','','Denúncia geral');$('csadm').onclick=()=>window.areaAdmin();$('cs1').onclick=async()=>{try{await auth.sendPasswordResetEmail(u.email);$('lmsg').textContent='Enviamos o link para criar uma nova senha no seu e-mail.'}catch(x){$('lmsg').textContent=msgErro(x)}};
   $('cs2').onclick=async()=>{await auth.signOut();location.reload()};
   $('cs3').onclick=()=>caixa('Excluir conta',`<div class="lg-w"><p style="margin:0">Isso apaga sua conta, seu perfil e suas confirmações de presença. O que você publicou (eventos, músicas, fotos) pode ser apagado por você antes, ou a pedido à administração.</p><input id="cpw" type="password" placeholder="Digite sua senha para confirmar"><button class="btn" id="cdel" style="background:var(--red)">Excluir de vez</button><p id="lmsg" class="small"></p></div>`,()=>{$('cdel').onclick=async()=>{try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$('cpw').value));
    const ev=await fs.collection('eventos').where('vou','array-contains',u.uid).get();for(const d of ev.docs)await d.ref.update({vou:firebase.firestore.FieldValue.arrayRemove(u.uid)});
