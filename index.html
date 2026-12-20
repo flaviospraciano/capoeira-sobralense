@@ -312,7 +312,21 @@ input[type=date],input[type=time]{cursor:pointer}input[type=date]::-webkit-calen
 function dig(n){let d=String(n||'').replace(/\D/g,'').replace(/^0+/,'');if(/^55\d{10,11}$/.test(d))d=d.slice(2);if(d.length===8||d.length===9)d='88'+d;if(d.length===10&&/[6-9]/.test(d[2]))d=d.slice(0,2)+'9'+d.slice(2);return d}
 function telF(n){const d=dig(n);return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:String(n||'')}
 function telLink(n,txt){const d=dig(n);const f=telF(n);return d.length>=10?`<a class="tel" href="https://wa.me/55${d}${txt?'?text='+encodeURIComponent(txt):''}" target="_blank" rel="noopener">${f.replace(/[<>&"]/g,'')}</a>`:f.replace(/[<>&"]/g,'')}
-document.addEventListener('click',e=>{const i=e.target;if(i&&i.tagName==='INPUT'&&(i.type==='date'||i.type==='time')&&i.showPicker){try{i.showPicker()}catch(_){}}});
+document.addEventListener('click',e=>{const i=e.target;if(i&&i.tagName==='INPUT'&&i.type==='time'&&i.showPicker){try{i.showPicker()}catch(_){}}});
+(function(){const MS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];let P=null,inp=null,y,m,modo='d';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function pos(){const r=inp.getBoundingClientRect(),h=P.offsetHeight,w=P.offsetWidth;let t=r.bottom+6;if(t+h>innerHeight-8&&r.top-h-6>8)t=r.top-h-6;P.style.top=Math.max(8,t)+'px';P.style.left=Math.min(Math.max(8,r.left),innerWidth-w-8)+'px'}
+function draw(){if(modo==='m'){P.innerHTML=`<div class="dph"><button type="button" data-yy="-1">‹</button><b><button type="button" class="dpt" data-md="y">${y}</button></b><button type="button" data-yy="1">›</button></div><div class="dpm">${MS.map((x,k)=>`<button type="button" data-mm="${k}" class="${k===m?'on':''}">${x.slice(0,3)}</button>`).join('')}</div>`;return pos()}if(modo==='y'){const a=y-7;let c='';for(let k=a;k<a+16;k++)c+=`<button type="button" data-y="${k}" class="${k===y?'on':''}">${k}</button>`;P.innerHTML=`<div class="dph"><button type="button" data-yy="-16">‹</button><b>Escolha o ano</b><button type="button" data-yy="16">›</button></div><div class="dpm">${c}</div>`;return pos()}const v=inp.value,hoje=iso(new Date()),f=new Date(y,m,1),st=f.getDay(),n=new Date(y,m+1,0).getDate();let c='';for(let k=0;k<st;k++)c+='<i></i>';for(let d=1;d<=n;d++){const k=iso(new Date(y,m,d));c+=`<button type="button" data-d="${k}" class="${k===v?'on':''} ${k===hoje?'hj':''}">${d}</button>`}
+P.innerHTML=`<div class="dph"><button type="button" data-n="-1" aria-label="Mês anterior">‹</button><b><button type="button" class="dpt" data-md="m">${MS[m]}</button> <button type="button" class="dpt" data-md="y">${y}</button></b><button type="button" data-n="1" aria-label="Próximo mês">›</button></div><div class="dpw">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="dpg">${c}</div><div class="dpf"><button type="button" data-x>Limpar</button><button type="button" data-h>Hoje</button></div>`;pos()}
+function abre(i){inp=i;if(!P){P=document.createElement('div');P.id='dpk';P.addEventListener('mousedown',e=>e.preventDefault());P.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.dataset.md){modo=b.dataset.md;draw();return}if(b.dataset.yy){y+=+b.dataset.yy;draw();return}if(b.dataset.mm){m=+b.dataset.mm;modo='d';draw();return}if(b.dataset.y){y=+b.dataset.y;modo='m';draw();return}if(b.dataset.n){m+=+b.dataset.n;if(m<0){m=11;y--}if(m>11){m=0;y++}draw()}else if(b.dataset.d!==undefined||b.dataset.h!==undefined||b.dataset.x!==undefined){inp.value=b.dataset.x!==undefined?'':b.dataset.h!==undefined?iso(new Date()):b.dataset.d;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));fecha()}})}
+const pai=inp.closest('dialog')||document.body;if(P.parentNode!==pai){try{P.hidePopover()}catch(_){}pai.appendChild(P)}P.hidden=false;if(P.showPopover){P.popover='manual';try{P.hidePopover()}catch(_){}P.showPopover()}modo='d';sync()}
+function sync(){const d=inp.value?new Date(inp.value+'T12:00'):new Date();if(!isNaN(d)){y=d.getFullYear();m=d.getMonth()}draw()}
+function fecha(){if(P){P.hidden=true;try{P.hidePopover()}catch(_){}}inp=null}
+document.addEventListener('click',e=>{const i=e.target;if(i.tagName==='INPUT'&&i.type==='date'){if(inp!==i||P.hidden)abre(i)}else if(P&&!P.hidden&&!P.contains(i)&&!(inp&&(i===inp||i.contains(inp))))fecha()});
+document.addEventListener('focusin',e=>{const i=e.target;if(i.tagName==='INPUT'&&i.type==='date')abre(i);else if(P&&!P.hidden&&!P.contains(i))fecha()});
+document.addEventListener('input',e=>{if(inp&&e.target===inp&&inp.value&&+inp.value.slice(0,4)>1900){modo='d';sync()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P&&!P.hidden)fecha()});
+addEventListener('resize',()=>{if(inp)pos()});document.addEventListener('scroll',()=>{if(inp)pos()},true)})();
 document.addEventListener('input',e=>{const i=e.target;if(i.type!=='tel')return;let d=i.value.replace(/\D/g,'').slice(0,11);i.value=d.length>2?`(${d.slice(0,2)}) ${d.length>7?d.slice(2,7)+'-'+d.slice(7):d.slice(2)}`:d?'('+d:''});
 </script>
 <script>
@@ -804,5 +818,33 @@ html.esc dialog::backdrop{background:rgba(0,0,0,.6)}
 html.esc .gcard{border-top-color:var(--gc)!important}
 </style>
 <script>(function(){function ap(){let t='claro';try{t=localStorage.getItem('cs_tema')||'claro'}catch(e){}const esc=t==='escuro'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('esc',esc)}window.aplicaTema=ap;ap();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',ap)}catch(e){}})();</script>
+<style>
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.75;cursor:pointer}
+#dpk{position:fixed;margin:0;inset:auto;color:inherit;z-index:300;width:300px;padding:14px;border-radius:20px;background:#FFFDF8;border:1px solid #F1DFC4;box-shadow:0 20px 50px rgba(80,40,10,.22);font-family:inherit;animation:dpin .16s ease-out}
+@keyframes dpin{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+#dpk[hidden]{display:none!important}
+.dph{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dph b{font-size:16px;font-weight:800;color:#3A2414}
+.dph button{width:36px;height:36px;border-radius:12px;border:0;background:#FFF0D9;color:#7A3E18;font-size:22px;font-weight:800;cursor:pointer;line-height:1}
+.dpw,.dpg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.dpw span{font-size:11px;font-weight:800;color:#B08A68;padding:4px 0}
+.dpg button{aspect-ratio:1;border:0;border-radius:12px;background:transparent;font:600 14px inherit;font-family:inherit;color:#3A2414;cursor:pointer;transition:background .12s}
+.dpg button:hover{background:#FFF0D9}
+.dpg button.hj{box-shadow:inset 0 0 0 1.5px #E8913A;color:#B5532C;font-weight:800}
+.dpg button.on{background:linear-gradient(160deg,#F6B65E,#E8913A);color:#2B1609;font-weight:900;box-shadow:0 4px 12px rgba(232,145,58,.35)}
+.dph b{display:flex;gap:4px}.dph .dpt{width:auto;height:auto;padding:6px 10px;font-size:16px;background:transparent;color:inherit}.dph .dpt:hover{background:#FFF0D9}
+.dpm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dpm button{padding:14px 0;border:0;border-radius:12px;background:#FFF7EC;font:700 14px inherit;font-family:inherit;color:#3A2414;cursor:pointer}.dpm button:hover{background:#FFF0D9}.dpm button.on{background:linear-gradient(160deg,#F6B65E,#E8913A);color:#2B1609}
+html.esc .dpm button{background:#2E2119;color:#F6EBDD}html.esc .dpm button.on{color:#2B1609}html.esc .dph .dpt{background:transparent;color:#F6EBDD}
+.dpf{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid #F1DFC4}
+.dpf button{border:0;background:none;font:700 14px inherit;font-family:inherit;color:#B5532C;cursor:pointer;padding:6px 8px;border-radius:10px}
+.dpf button:hover{background:#FFF0D9}
+html.esc #dpk{background:#241912;border-color:#4A3424;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+html.esc .dph b,html.esc .dpg button{color:#F6EBDD}
+html.esc .dph button,html.esc .dpg button:hover,html.esc .dpf button:hover{background:#3A2A1F;color:#FFD08A}
+html.esc .dpw span{color:#A88B6E}
+html.esc .dpg button.hj{color:#FFC274}
+html.esc .dpg button.on{color:#2B1609}
+html.esc .dpf{border-color:#3D2C21}html.esc .dpf button{color:#FFB866}
+</style>
 </body>
 </html>
