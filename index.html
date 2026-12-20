@@ -515,9 +515,9 @@ async function evImg(e){const W=1080,H=1350,c=document.createElement('canvas');c
  x.fillStyle='#3A1F10';x.beginPath();x.roundRect(BX,y,BW,bh,36);x.fill();
  let yb=pinta(da,y+PAD-8,'#FFE2B0')+22;pinta(ho,yb-8,'#FFD08A');y+=bh+48;
  if(e.local){const lo=caber('📍 '+e.local+(e.cidade&&e.cidade!=='Sobral'?' – '+e.cidade:''),900,Math.max(1,Math.min(3,Math.floor((H-200-y)/50))),46,26,700);lo.w=700;y=pinta(lo,y,'#3A1F10')}
- x.font=F(800,40);x.fillStyle='#3A1F10';x.fillText('Capoeira Sobralense',W/2,H-110);const u=caber('flaviospraciano.github.io/capoeira-sobralense',940,1,30,20,600);u.w=600;pinta(u,H-92,'#3A1F10');
+ x.font=F(800,40);x.fillStyle='#3A1F10';x.fillText('Capoeira Sobralense',W/2,H-80);
  return await new Promise(r=>c.toBlob(r,'image/png'))}
-window.evImg=evImg;async function compartilharEv(id,obj){const e=obj||D.eventos.find(x=>x.id===id);if(!e)return;const b=await evImg(e);const f=new File([b],'roda.png',{type:'image/png'});const txt=evTxt(e)+'\n\nConfirme presença no app Capoeira Sobralense: '+location.origin+location.pathname;
+window.evImg=evImg;async function compartilharEv(id,obj){const e=obj||D.eventos.find(x=>x.id===id);if(!e)return;const b=await evImg(e);const f=new File([b],'roda.png',{type:'image/png'});const txt=evTxt(e)+'\n\nConfirme presença no app Capoeira Sobralense.';
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(x){if(x&&x.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='roda.png';a.click();try{await navigator.clipboard.writeText(txt)}catch(_){}}
 function lembrar(id,obj){const e=obj||D.eventos.find(x=>x.id===id);if(!e)return;const p=n=>String(n).padStart(2,'0');const [h,m]=(e.hora||'19:00').split(':');const ini=e.data.replace(/-/g,'')+'T'+p(h)+p(m||0)+'00';const fimD=new Date(e.data+'T'+p(h)+':'+p(m||0)+':00');fimD.setHours(fimD.getHours()+2);const fim=fimD.getFullYear()+p(fimD.getMonth()+1)+p(fimD.getDate())+'T'+p(fimD.getHours())+p(fimD.getMinutes())+'00';const esc=t=>String(t||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
