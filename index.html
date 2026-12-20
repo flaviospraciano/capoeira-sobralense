@@ -43,6 +43,7 @@ button{cursor:pointer}
  body,input,select,textarea,dialog,button{color-scheme:dark}
 </style>
 <script>try{const t=localStorage.getItem('cs_tema')||'claro';document.getElementById('tdark').media=t==='escuro'?'all':t==='auto'?'(prefers-color-scheme: dark)':'not all'}catch(e){}</script>
+<script>addEventListener('gesturestart',e=>e.preventDefault());addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key))e.preventDefault()});addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
 </head>
 <body>
 <div id="splash"><div class="sp-logo"><span class="onda"></span><span class="onda o2"></span><span class="onda o3"></span><img src="icon-512.png" alt=""></div><b>Capoeira Sobralense</b><small>Rodas, treinos e a gente da capoeira</small><i></i></div>
@@ -229,6 +230,26 @@ main#view{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 @keyframes barra{0%{left:-45%}100%{left:100%}}
 #view{animation:conteudo .45s cubic-bezier(.2,.8,.2,1) both}@keyframes conteudo{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.sp-logo,.sp-logo img,.onda,#splash b,#splash small,#view{animation:none!important}.onda{display:none}}
+
+/* ===== transições ===== */
+#view{view-transition-name:conteudo}
+::view-transition-old(conteudo){animation:.22s cubic-bezier(.4,0,1,1) both saiF}
+::view-transition-new(conteudo){animation:.34s cubic-bezier(0,0,.2,1) both entraF}
+html[data-dir=back]::view-transition-old(conteudo){animation-name:saiB}
+html[data-dir=back]::view-transition-new(conteudo){animation-name:entraB}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+@keyframes saiF{to{opacity:0;transform:translateX(-24px)}}@keyframes entraF{from{opacity:0;transform:translateX(28px)}}
+@keyframes saiB{to{opacity:0;transform:translateX(24px)}}@keyframes entraB{from{opacity:0;transform:translateX(-28px)}}
+#view.troca{animation:entraF .3s cubic-bezier(0,0,.2,1) both}
+dialog[open]{animation:folha .34s cubic-bezier(.2,.9,.3,1) both}dialog[open]::backdrop{animation:fundo .3s ease both}
+@keyframes folha{from{opacity:0;transform:translateY(40px) scale(.98)}to{opacity:1;transform:none}}@keyframes fundo{from{opacity:0}}
+@media(max-width:700px){@keyframes folha{from{transform:translateY(100%)}to{transform:none}}}
+.btn,nav button,.chip,.perfil-l,.cd,#bconta,#bbusca,#fab{transition:transform .12s ease,background-color .2s,box-shadow .2s,color .2s}
+.btn:active,nav button:active,.chip:active,.perfil-l:active,.cd:active,#bconta:active,#bbusca:active,#fab:active{transform:scale(.96)}
+nav button svg{transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}nav button[aria-current=true] svg{transform:translateY(-2px) scale(1.08)}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop,#view.troca{animation:none}html{scroll-behavior:auto}}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:contain}input,select,textarea{font-size:16px!important}
 .aceite{display:flex!important;gap:12px;align-items:flex-start;text-align:left;font-size:14px;line-height:1.45;font-weight:500;cursor:pointer;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:#FFF8EC}.aceite input{flex:none;width:28px!important;height:28px!important;min-height:0!important;margin:0;padding:0;accent-color:#B5532C}.aceite span{flex:1}.aceite a{color:#B5532C;font-weight:700}
 </style>
 <script>
@@ -300,14 +321,14 @@ let AS=null,db=null,me=null,admin=false,D={grupos:[],eventos:[],musicas:[],edita
 if(!TABS.some(t=>t[0]===tab))tab='hoje';
 let skip=false,wantPush=false,nextTab=null;
 const H=(s,rep)=>{try{history[rep?'replaceState':'pushState'](s,'','#'+s.t)}catch(e){}};
-function go(t){if(t===tab)return;tab=t;H({t});render();scrollTo(0,0)}
-H({t:'hoje',root:1},1);H({t:tab});
+function go(t){if(t===tab)return;const ord=TABS.map(x=>x[0]),dir=ord.indexOf(t)>ord.indexOf(tab)?'fwd':'back';document.documentElement.dataset.dir=dir;const run=()=>{tab=t;H({t});render();scrollTo(0,0)};if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(run);else{run();const v=$('view');v.classList.remove('troca');void v.offsetWidth;v.classList.add('troca')}}
+H({t:'hoje',root:1},1);let guard=false;const armar=()=>{if(!guard){guard=true;H({t:tab})}};addEventListener('pointerdown',armar,true);addEventListener('keydown',armar,true);
 const gName=id=>(D.grupos.find(g=>g.id===id)||{}).nome||'';
 const membro=g=>g&&(admin||(g.membros||[]).includes(me));
 const podeEv=e=>admin||e.criador===me||membro(D.grupos.find(g=>g.id===e.grupo));
 /* ---------- abas ---------- */
 const ICO={"hoje": "<path d=\"M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3 4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/>", "treinar": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "grupos": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M2.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6\"/><circle cx=\"17\" cy=\"9\" r=\"2.6\"/><path d=\"M16.5 14.4c2.6.2 4.5 2 5 5\"/>", "agenda": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/>", "musicas": "<path d=\"M9 18V5l11-2v13\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"16\" r=\"2.5\"/>", "editais": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14 3v5h5M9 13h7M9 17h5\"/>", "vitrine": "<path d=\"M4 9l1.5-5h13L20 9M4 9h16v11H4zM4 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3\"/>"};function abas(){$('tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" aria-current="${tab===k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span>${n}</span></button>`).join('');document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t))}
-addEventListener('popstate',e=>{if(skip){skip=false;if(wantPush){wantPush=false;H({t:tab,dlg:1})}if(nextTab){const n=nextTab;nextTab=null;go(n)}return}const s=e.state||{};if($('dlg').open)$('dlg').close();if(s.root){tab='hoje';H({t:'hoje'})}else if(TABS.some(x=>x[0]===s.t))tab=s.t;render()});
+addEventListener('popstate',e=>{if(skip){skip=false;if(wantPush){wantPush=false;H({t:tab,dlg:1})}if(nextTab){const n=nextTab;nextTab=null;go(n)}return}const s=e.state||{};if($('dlg').open)$('dlg').close();if(s.root){tab='hoje';guard=false;toast('Toque em voltar de novo para sair')}else if(TABS.some(x=>x[0]===s.t))tab=s.t;render()});
 /* ---------- cartões ---------- */
 function evCard(e,full){const d=new Date((e.data||hoje())+'T12:00'),c=e.status==='Cancelado',vou=(e.vou||[]).filter(i=>i===me||D.perfis.some(p=>p.id===i)),eu=vou.includes(me);
  return `<div class="card ev ${c?'cancel':''}"><div class="dia"><b>${d.getDate()}</b><span>${MES[d.getMonth()]}</span></div><div style="flex:1">
