@@ -43,6 +43,7 @@ service cloud.firestore {
     match /caronas/{id} { allow read: if ok(); allow create: if ok() && textos() && txt('destino',160) && txt('evento',160) && txt('whats',20) && request.resource.data.criador == request.auth.uid; allow update, delete: if admin() || dono(); }
     match /biblioteca/{id} { allow read: if ok(); allow create: if ok() && textos() && txt('autor',160) && request.resource.data.criador == request.auth.uid; allow update, delete: if admin() || dono(); }
     match /apoiadores/{id} { allow read: if ok(); allow write: if admin(); }
+    match /pedidosApoio/{id} { allow create: if ok() && textos() && txt('msg',1500) && txt('empresa',160) && request.resource.data.criador == request.auth.uid; allow read, delete: if admin(); }
     match /mestres/{id} { allow read: if ok(); allow write: if admin(); }
     match /admins/{uid} {
       allow get: if ok() && (request.auth.uid == uid || admin());
