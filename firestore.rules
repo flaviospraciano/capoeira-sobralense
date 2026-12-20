@@ -30,9 +30,10 @@ service cloud.firestore {
     }
     match /eventos/{id} {
       allow read: if ok();
-      allow create: if ok() && textos() && request.resource.data.criador == request.auth.uid;
-      allow update: if admin() || (dono() && textos()) || (ok() && soMuda(['vou']) && soEu('vou'))
-        || (ok() && textos() && resource.data.get('grupo', '') != '' && request.auth.uid in get(/databases/$(database)/documents/grupos/$(resource.data.grupo)).data.get('membros', []));
+      allow create: if ok() && textos() && request.resource.data.criador == request.auth.uid
+                    && (admin() || request.resource.data.get('destaque', false) == false);
+      allow update: if admin() || (dono() && textos() && request.resource.data.get('destaque', false) == resource.data.get('destaque', false)) || (ok() && soMuda(['vou']) && soEu('vou'))
+        || (ok() && textos() && request.resource.data.get('destaque', false) == resource.data.get('destaque', false) && resource.data.get('grupo', '') != '' && request.auth.uid in get(/databases/$(database)/documents/grupos/$(resource.data.grupo)).data.get('membros', []));
       allow delete: if admin() || dono();
     }
     match /musicas/{id}  { allow read: if ok(); allow create: if ok() && textos() && request.resource.data.criador == request.auth.uid; allow update: if admin() || (dono() && textos()); allow delete: if admin() || dono(); }
