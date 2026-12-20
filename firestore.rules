@@ -32,7 +32,7 @@ service cloud.firestore {
       allow read: if ok();
       allow create: if ok() && textos() && request.resource.data.criador == request.auth.uid;
       allow update: if admin() || (dono() && textos()) || (ok() && soMuda(['vou']) && soEu('vou'))
-        || (ok() && textos() && resource.data.grupo != '' && request.auth.uid in get(/databases/$(database)/documents/grupos/$(resource.data.grupo)).data.membros);
+        || (ok() && textos() && resource.data.get('grupo', '') != '' && request.auth.uid in get(/databases/$(database)/documents/grupos/$(resource.data.grupo)).data.get('membros', []));
       allow delete: if admin() || dono();
     }
     match /musicas/{id}  { allow read: if ok(); allow create: if ok() && textos() && request.resource.data.criador == request.auth.uid; allow update: if admin() || (dono() && textos()); allow delete: if admin() || dono(); }
