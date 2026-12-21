@@ -17,11 +17,27 @@ service cloud.firestore {
                         && txt('letra', 6000) && txt('resumo', 1500) && txt('desc', 1500) && txt('detalhes', 2000)
                         && txt('aviso', 600) && txt('detalhe', 1500); }
 
+    function ed(d) { return ok() && (d.get('criador', '') == request.auth.uid || request.auth.uid in d.get('resp', [])); }
+    function perfilSaiu() { return exists(/databases/$(database)/documents/perfis/$(request.auth.uid))
+                              ? get(/databases/$(database)/documents/perfis/$(request.auth.uid)).data.get('saiu', 0) : 0; }
+    function perfilSaiuDepois() { return existsAfter(/databases/$(database)/documents/perfis/$(request.auth.uid))
+                              ? getAfter(/databases/$(database)/documents/perfis/$(request.auth.uid)).data.get('saiu', 0) : 0; }
+    function histOk() { return 'hv' in request.resource.data && request.resource.data.hv != resource.data.get('hv', '')
+                        && existsAfter(/databases/$(database)/documents/hist/$(request.resource.data.hv))
+                        && getAfter(/databases/$(database)/documents/hist/$(request.resource.data.hv)).data.u == request.auth.uid; }
+
     match /grupos/{gid} {
       allow read: if ok();
-      allow create: if ok() && textos() && request.resource.data.criador == request.auth.uid;
-      allow update: if admin() || (ok() && textos() && request.auth.uid in resource.data.membros)
-                    || (ok() && soMuda(['membros']) && soEu('membros'));
+      allow create: if admin() || (ok() && textos() && request.resource.data.criador == request.auth.uid);
+      allow update: if admin()
+        || (ed(resource.data) && textos() && histOk()
+            && request.resource.data.criador == resource.data.criador
+            && request.resource.data.get('membros', []) == resource.data.get('membros', [])
+            && (request.resource.data.get('resp', []) == resource.data.get('resp', []) || resource.data.criador == request.auth.uid))
+        || (ok() && soMuda(['membros']) && soEu('membros')
+            && (request.auth.uid in resource.data.get('membros', [])
+                  ? perfilSaiuDepois() >= request.time.toMillis() - 120000
+                  : perfilSaiu() <= request.time.toMillis() - 604800000));
       allow delete: if admin();
       match /contatos/{uid} {
         allow read: if admin() || (ok() && request.auth.uid in get(/databases/$(database)/documents/grupos/$(gid)).data.membros);
@@ -30,24 +46,30 @@ service cloud.firestore {
     }
     match /eventos/{id} {
       allow read: if ok();
-      allow create: if ok() && textos() && request.resource.data.criador == request.auth.uid
-                    && (admin() || request.resource.data.get('destaque', false) == false);
-      allow update: if admin() || (dono() && textos() && request.resource.data.get('destaque', false) == resource.data.get('destaque', false)) || (ok() && soMuda(['vou']) && soEu('vou'))
-        || (ok() && textos() && request.resource.data.get('destaque', false) == resource.data.get('destaque', false) && resource.data.get('grupo', '') != '' && request.auth.uid in get(/databases/$(database)/documents/grupos/$(resource.data.grupo)).data.get('membros', []));
+      allow create: if admin() || (ok() && textos() && request.resource.data.criador == request.auth.uid
+                    && request.resource.data.get('destaque', false) == false);
+      allow update: if admin() || (dono() && textos() && request.resource.data.criador == resource.data.criador && request.resource.data.get('destaque', false) == resource.data.get('destaque', false)) || (ok() && soMuda(['vou']) && soEu('vou'))
+        || (ok() && textos() && request.resource.data.get('destaque', false) == resource.data.get('destaque', false) && request.resource.data.criador == resource.data.criador && resource.data.get('grupo', '') != '' && ed(get(/databases/$(database)/documents/grupos/$(resource.data.grupo)).data));
       allow delete: if admin() || dono();
     }
-    match /musicas/{id}  { allow read: if ok(); allow create: if ok() && textos() && request.resource.data.criador == request.auth.uid; allow update: if admin() || (dono() && textos()); allow delete: if admin() || dono(); }
-    match /editais/{id}  { allow read: if ok(); allow create: if ok() && textos() && request.resource.data.criador == request.auth.uid; allow update: if admin() || (dono() && textos()); allow delete: if admin() || dono(); }
-    match /produtos/{id} { allow read: if ok(); allow create: if ok() && textos() && request.resource.data.criador == request.auth.uid; allow update: if admin() || (dono() && textos()); allow delete: if admin() || dono(); }
-    match /perfis/{uid}  { allow read: if ok(); allow write: if (ok() && request.auth.uid == uid && txt('apelido', 60) && txt('foto', 120000) && txt('niver', 5)) || admin(); }
-    match /denuncias/{id} { allow create: if ok() && textos() && request.resource.data.por == request.auth.uid && request.resource.data.get('lida', false) == false; allow read, delete: if admin(); allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lida']); }
-    match /caronas/{id} { allow read: if ok(); allow create: if ok() && textos() && txt('destino',160) && txt('evento',160) && txt('whats',20) && request.resource.data.criador == request.auth.uid; allow update, delete: if admin() || dono(); }
-    match /biblioteca/{id} { allow read: if ok(); allow create: if ok() && textos() && txt('autor',160) && request.resource.data.criador == request.auth.uid; allow update, delete: if admin() || dono(); }
+    match /musicas/{id}  { allow read: if ok(); allow create: if admin() || (ok() && textos() && request.resource.data.criador == request.auth.uid); allow update: if admin() || (dono() && textos() && request.resource.data.criador == resource.data.criador); allow delete: if admin() || dono(); }
+    match /editais/{id}  { allow read: if ok(); allow create: if admin() || (ok() && textos() && request.resource.data.criador == request.auth.uid); allow update: if admin() || (dono() && textos() && request.resource.data.criador == resource.data.criador); allow delete: if admin() || dono(); }
+    match /produtos/{id} { allow read: if ok(); allow create: if admin() || (ok() && textos() && request.resource.data.criador == request.auth.uid); allow update: if admin() || (dono() && textos() && request.resource.data.criador == resource.data.criador); allow delete: if admin() || dono(); }
+    match /perfis/{uid}  { allow read: if ok();
+      allow create: if admin() || (ok() && request.auth.uid == uid && txt('apelido', 60) && txt('foto', 120000) && txt('niver', 5) && request.resource.data.get('saiu', 0) <= request.time.toMillis() + 60000);
+      allow update: if admin() || (ok() && request.auth.uid == uid && txt('apelido', 60) && txt('foto', 120000) && txt('niver', 5)
+                        && request.resource.data.get('saiu', 0) >= resource.data.get('saiu', 0) && request.resource.data.get('saiu', 0) <= request.time.toMillis() + 60000);
+      allow delete: if admin() || (ok() && request.auth.uid == uid); }
+    match /hist/{id} { allow create: if ok() && request.resource.data.u == request.auth.uid && request.resource.data.ts is number; allow read, update, delete: if admin(); }
+    match /acessos/{id} { allow create, update: if ok() && request.resource.data.u == request.auth.uid && id == request.auth.uid + '_' + request.resource.data.d; allow read, delete: if admin(); }
+    match /denuncias/{id} { allow create: if admin() || (ok() && textos() && request.resource.data.por == request.auth.uid && request.resource.data.get('lida', false) == false); allow read, delete: if admin(); allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lida']); }
+    match /caronas/{id} { allow read: if ok(); allow create: if admin() || (ok() && textos() && txt('destino',160) && txt('evento',160) && txt('whats',20) && request.resource.data.criador == request.auth.uid); allow update, delete: if admin() || dono(); }
+    match /biblioteca/{id} { allow read: if ok(); allow create: if admin() || (ok() && textos() && txt('autor',160) && request.resource.data.criador == request.auth.uid); allow update, delete: if admin() || dono(); }
     match /apoiadores/{id} { allow read: if ok(); allow write: if admin(); }
-    match /pedidosApoio/{id} { allow create: if ok() && textos() && txt('grupo',60) && (!('valor' in request.resource.data) || request.resource.data.valor == 0 || request.resource.data.valor >= 10) && txt('msg',1500) && txt('empresa',160) && request.resource.data.criador == request.auth.uid; allow read, delete: if admin(); }
+    match /pedidosApoio/{id} { allow create: if admin() || (ok() && textos() && txt('grupo',60) && (!('valor' in request.resource.data) || request.resource.data.valor == 0 || request.resource.data.valor >= 10) && txt('msg',1500) && txt('empresa',160) && request.resource.data.criador == request.auth.uid); allow read, delete: if admin(); }
     match /mestres/{id} {
       allow read: if ok();
-      allow create: if ok() && textos() && txt('texto', 5000) && request.resource.data.criador == request.auth.uid;
+      allow create: if admin() || (ok() && textos() && txt('texto', 5000) && request.resource.data.criador == request.auth.uid);
       allow update: if admin() || (dono() && textos() && txt('texto', 5000) && request.resource.data.criador == resource.data.criador);
       allow delete: if admin() || dono();
     }
