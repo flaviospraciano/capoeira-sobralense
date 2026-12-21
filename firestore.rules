@@ -45,7 +45,12 @@ service cloud.firestore {
     match /biblioteca/{id} { allow read: if ok(); allow create: if ok() && textos() && txt('autor',160) && request.resource.data.criador == request.auth.uid; allow update, delete: if admin() || dono(); }
     match /apoiadores/{id} { allow read: if ok(); allow write: if admin(); }
     match /pedidosApoio/{id} { allow create: if ok() && textos() && txt('grupo',60) && (!('valor' in request.resource.data) || request.resource.data.valor == 0 || request.resource.data.valor >= 10) && txt('msg',1500) && txt('empresa',160) && request.resource.data.criador == request.auth.uid; allow read, delete: if admin(); }
-    match /mestres/{id} { allow read: if ok(); allow write: if admin(); }
+    match /mestres/{id} {
+      allow read: if ok();
+      allow create: if ok() && textos() && txt('texto', 5000) && request.resource.data.criador == request.auth.uid;
+      allow update: if admin() || (dono() && textos() && txt('texto', 5000) && request.resource.data.criador == resource.data.criador);
+      allow delete: if admin() || dono();
+    }
     match /admins/{uid} {
       allow get: if ok() && (request.auth.uid == uid || admin());
       allow create: if ok() && request.auth.uid == uid
